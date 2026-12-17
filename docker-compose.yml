@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sante_plus
+      POSTGRES_USER: sante_user
+      POSTGRES_PASSWORD: change_this_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sante_user -d sante_plus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://sante_user:change_this_password@db:5432/sante_plus
+      SECRET_KEY: change_this_secret_key_before_deployment
+      CORS_ORIGINS: http://localhost:5500,http://127.0.0.1:5500
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres_data:

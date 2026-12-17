@@ -1,0 +1,118 @@
+
+from datetime import date as Date, datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+Category = Literal[
+    "history",
+    "vaccines",
+    "consultations",
+    "treatments"
+]
+
+
+class RegisterIn(BaseModel):
+    username: str = Field(min_length=3, max_length=80)
+    password: str = Field(min_length=10, max_length=128)
+    email: str | None = None
+
+
+class LoginIn(BaseModel):
+    username: str
+    password: str
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class ProfileIn(BaseModel):
+    first_name: str | None = Field(default=None, max_length=100)
+    last_name: str | None = Field(default=None, max_length=100)
+    birth_date: Date | None = None
+    blood_group: str | None = None
+    allergies: str | None = None
+    emergency_contact: str | None = Field(
+        default=None,
+        max_length=150
+    )
+
+    @field_validator("blood_group")
+    @classmethod
+    def valid_blood_group(cls, value):
+        allowed = {
+            "",
+            "A+", "A-",
+            "B+", "B-",
+            "AB+", "AB-",
+            "O+", "O-"
+        }
+
+        if value is not None and value not in allowed:
+            raise ValueError("Groupe sanguin invalide")
+
+        return value
+
+
+class ProfileOut(ProfileIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
+class EntryIn(BaseModel):
+    category: Category
+    title: str = Field(min_length=1, max_length=200)
+
+    date: Date | None = None
+    next_date: Date | None = None
+
+    description: str | None = None
+    notes: str | None = None
+    professional: str | None = None
+    reason: str | None = None
+    observations: str | None = None
+    dosage: str | None = None
+
+    start_date: Date | None = None
+    end_date: Date | None = None
+
+
+class EntryUpdate(BaseModel):
+    title: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200
+    )
+
+    date: Date | None = None
+    next_date: Date | None = None
+
+    description: str | None = None
+    notes: str | None = None
+    professional: str | None = None
+    reason: str | None = None
+    observations: str | None = None
+    dosage: str | None = None
+
+    start_date: Date | None = None
+    end_date: Date | None = None
+
+
+class EntryOut(EntryIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class DashboardOut(BaseModel):
+    history_count: int
+    vaccine_count: int
+    consultation_count: int
+    treatment_count: int
+    recent_activities: list[EntryOut]
