@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import Base, engine
-from .routers import auth, profile, entries, dashboard, vitals, analysis
+from .routers import auth, profile, entries, dashboard, vitals, analysis, documents
 from sqlalchemy import inspect, text
 
 @asynccontextmanager
@@ -46,3 +46,4 @@ app.include_router(entries.router)
 app.include_router(dashboard.router)
 app.include_router(vitals.router)
 app.include_router(analysis.router)
+app.include_router(documents.router)
