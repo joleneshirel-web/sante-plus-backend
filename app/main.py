@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import Base, engine
-from .routers import auth, profile, entries, dashboard, vitals
+from .routers import auth, profile, entries, dashboard, vitals, analysis
 from sqlalchemy import inspect, text
 
 @asynccontextmanager
@@ -11,7 +11,7 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     existing = {c["name"] for c in inspect(engine).get_columns("profiles")}
     with engine.begin() as conn:  # ajoute les colonnes manquantes sans effacer les données
-        for name in ['emergency_contact_name', 'emergency_contact_relationship', 'emergency_contact_phone']:
+        for name in ['country', 'sex', 'birth_place', 'district', 'chronic_diseases', 'emergency_contact_name', 'emergency_contact_relationship', 'emergency_contact_phone']:
             if name not in existing:
                 conn.execute(text(f"ALTER TABLE profiles ADD COLUMN {name} VARCHAR(150)"))
     yield
@@ -45,3 +45,4 @@ app.include_router(profile.router)
 app.include_router(entries.router)
 app.include_router(dashboard.router)
 app.include_router(vitals.router)
+app.include_router(analysis.router)

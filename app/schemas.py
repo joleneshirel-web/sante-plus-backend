@@ -22,6 +22,11 @@ class ProfileIn(BaseModel):
     first_name: str | None = Field(default=None, max_length=100)
     last_name: str | None = Field(default=None, max_length=100)
     birth_date: dt.date | None = None
+    country: str | None = Field(default=None, max_length=150)
+    sex: str | None = Field(default=None, max_length=150)
+    birth_place: str | None = Field(default=None, max_length=150)
+    district: str | None = Field(default=None, max_length=150)
+    chronic_diseases: str | None = Field(default=None, max_length=150)
     blood_group: str | None = None
     allergies: str | None = None
     emergency_contact: str | None = Field(default=None, max_length=150)
